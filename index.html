@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="JobTrack is a simple, private job application tracker that runs entirely in your browser.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#4f5bea">
   <title>JobTrack</title>
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f5bea'/%3E%3Cpath d='M10 16.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -12,11 +14,35 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- The app is written in TypeScript (src/) and compiled to these JavaScript
+       files (js/) with `npm run build`. They are plain scripts that share one
+       global scope, so the order matters: each file only uses what loads before
+       it, and main.js starts the app last. js/types.js holds no code (TypeScript
+       types are removed when compiling), so it isn't loaded. -->
+  <script src="js/constants.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/applications.js" defer></script>
+  <script src="js/dom.js" defer></script>
+  <script src="js/toast.js" defer></script>
+  <script src="js/state.js" defer></script>
+  <script src="js/templates.js" defer></script>
+  <script src="js/dashboard.js" defer></script>
+  <script src="js/table.js" defer></script>
+  <script src="js/board.js" defer></script>
+  <script src="js/editor.js" defer></script>
+  <script src="js/data-transfer.js" defer></script>
+  <script src="js/main.js" defer></script>
 </head>
 
 <body>
+
+  <a class="skip-link" href="#main" data-action="skip-to-main">Skip to main content</a>
+
+  <noscript>
+    <p class="noscript">JobTrack needs JavaScript to run. Please turn it on in your browser settings.</p>
+  </noscript>
 
   <!-- ---------- ICONS ---------- -->
   <!-- Each icon is defined once here and reused with <use href="#i-name">. -->
@@ -75,17 +101,17 @@
       <div class="sidebar-group">
         <div class="sidebar-label">Your data</div>
 
-        <button class="side-action" type="button" id="exportCsvBtn">
+        <button class="side-action" type="button" id="exportCsvBtn" title="Export CSV">
           <svg class="icon" aria-hidden="true"><use href="#i-sheet"></use></svg>
           <span>Export CSV</span>
         </button>
 
-        <button class="side-action" type="button" id="backupBtn">
+        <button class="side-action" type="button" id="backupBtn" title="Download backup (JSON)">
           <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
           <span>Download backup</span>
         </button>
 
-        <button class="side-action" type="button" id="restoreBtn">
+        <button class="side-action" type="button" id="restoreBtn" title="Restore backup (JSON)">
           <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
           <span>Restore backup</span>
         </button>
@@ -95,13 +121,13 @@
 
       <div class="sidebar-note">
         <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
-        <p>Everything is saved privately in this browser. Download a backup now and then to keep it safe.</p>
+        <p>Saved automatically in this browser's local storage. Nothing is sent to a server. Download a backup now and then to keep it safe.</p>
       </div>
 
     </aside>
 
     <!-- ---------- MAIN CONTENT ---------- -->
-    <main class="main">
+    <main class="main" id="main" tabindex="-1">
 
       <header class="page-header">
         <div>
@@ -189,10 +215,10 @@
             <section class="card panel">
               <header class="panel-header">
                 <h2>Pipeline</h2>
-                <span class="panel-meta">Where each application stands</span>
+                <span class="panel-meta">Select a status to see its applications</span>
               </header>
 
-              <div class="breakdown-bar" id="breakdownBar"></div>
+              <div class="breakdown-bar" id="breakdownBar" aria-hidden="true"></div>
               <ul class="breakdown-list" id="breakdownList"></ul>
             </section>
 
@@ -233,7 +259,7 @@
               <input
                 id="searchInput"
                 type="search"
-                placeholder="Search company, role, location, notes…"
+                placeholder="Search company, role, location, status, notes…"
                 aria-label="Search applications"
                 autocomplete="off"
               >
@@ -251,10 +277,10 @@
               <option value="status">Pipeline stage</option>
             </select>
 
-            <span class="result-count" id="resultCount"></span>
+            <span class="result-count" id="resultCount" aria-live="polite"></span>
           </div>
 
-          <div class="table-wrap">
+          <div class="table-wrap" id="tableWrap">
             <table class="table">
               <thead>
                 <tr>
@@ -286,8 +312,10 @@
   </div>
 
   <!-- ---------- ADD / EDIT DIALOG ---------- -->
+  <!-- novalidate: the app checks the form itself (validateForm in applications.ts)
+       and shows a message under each field that needs fixing. -->
   <dialog class="dialog" id="editor" aria-labelledby="editorTitle">
-    <form class="dialog-body" id="editorForm">
+    <form class="dialog-body" id="editorForm" novalidate>
 
       <header class="dialog-header">
         <h2 id="editorTitle">Add application</h2>
@@ -299,52 +327,67 @@
 
       <input type="hidden" name="id">
 
+      <p class="form-note"><em aria-hidden="true">*</em> Required</p>
+
       <div class="form-grid">
 
-        <label class="field">
-          <span>Company <em>*</em></span>
-          <input name="company" required maxlength="100" placeholder="e.g. Acme Corp" autocomplete="off">
-        </label>
+        <div class="field">
+          <label for="companyInput">Company <em aria-hidden="true">*</em></label>
+          <input id="companyInput" name="company" required maxlength="100" placeholder="e.g. Acme Corp" autocomplete="off" aria-describedby="companyError">
+          <p class="field-error" id="companyError" hidden></p>
+        </div>
 
-        <label class="field">
-          <span>Job title <em>*</em></span>
-          <input name="role" required maxlength="160" placeholder="e.g. Software Engineer Intern" autocomplete="off">
-        </label>
+        <div class="field">
+          <label for="roleInput">Job title <em aria-hidden="true">*</em></label>
+          <input id="roleInput" name="role" required maxlength="160" placeholder="e.g. Software Engineer Intern" autocomplete="off" aria-describedby="roleError">
+          <p class="field-error" id="roleError" hidden></p>
+        </div>
 
-        <label class="field">
-          <span>Location</span>
-          <input name="location" maxlength="120" placeholder="e.g. Seattle, WA or Remote">
-        </label>
+        <div class="field">
+          <label for="locationInput">Location</label>
+          <input id="locationInput" name="location" maxlength="120" placeholder="e.g. Seattle, WA or Remote">
+        </div>
 
-        <label class="field">
-          <span>Status</span>
-          <select name="status" id="statusInput"></select>
-        </label>
+        <div class="field">
+          <label for="statusInput">Status</label>
+          <select id="statusInput" name="status" aria-describedby="statusError"></select>
+          <p class="field-error" id="statusError" hidden></p>
+        </div>
 
-        <label class="field">
-          <span>Date applied</span>
-          <input name="dateApplied" type="date">
-        </label>
+        <div class="field">
+          <label for="dateAppliedInput">Date applied</label>
+          <input id="dateAppliedInput" name="dateApplied" type="date" aria-describedby="dateAppliedError">
+          <p class="field-error" id="dateAppliedError" hidden></p>
+        </div>
 
-        <label class="field">
-          <span>Follow-up date</span>
-          <input name="followUpDate" type="date">
-        </label>
+        <div class="field">
+          <label for="followUpDateInput">Follow-up date</label>
+          <input id="followUpDateInput" name="followUpDate" type="date" aria-describedby="followUpDateError">
+          <p class="field-error" id="followUpDateError" hidden></p>
+        </div>
 
-        <label class="field full">
-          <span>Next step</span>
-          <input name="nextStep" maxlength="220" placeholder="e.g. Finish the online assessment">
-        </label>
+        <div class="field full">
+          <label for="nextStepInput">Next step</label>
+          <input id="nextStepInput" name="nextStep" maxlength="220" placeholder="e.g. Finish the online assessment">
+        </div>
 
-        <label class="field full">
-          <span>Job posting link</span>
-          <input name="link" inputmode="url" maxlength="2000" placeholder="https://careers.example.com/job/123">
-        </label>
+        <div class="field full">
+          <div class="field-label-row">
+            <label for="linkInput">Job posting link</label>
+            <a class="link-button" id="editorLinkOpen" href="#" target="_blank" rel="noopener noreferrer" hidden>
+              Open posting
+              <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
+              <span class="visually-hidden">(opens in a new tab)</span>
+            </a>
+          </div>
+          <input id="linkInput" name="link" type="url" inputmode="url" maxlength="2000" placeholder="https://careers.example.com/job/123" autocomplete="off" aria-describedby="linkError">
+          <p class="field-error" id="linkError" hidden></p>
+        </div>
 
-        <label class="field full">
-          <span>Notes</span>
-          <textarea name="notes" rows="4" maxlength="5000" placeholder="Recruiter name, referral, interview prep…"></textarea>
-        </label>
+        <div class="field full">
+          <label for="notesInput">Notes</label>
+          <textarea id="notesInput" name="notes" rows="4" maxlength="5000" placeholder="Recruiter name, referral, interview prep…"></textarea>
+        </div>
 
       </div>
 
@@ -356,7 +399,7 @@
 
         <div class="dialog-footer-end">
           <button class="btn btn-ghost" type="button" data-action="close-editor">Cancel</button>
-          <button class="btn btn-primary" type="submit" id="editorSubmit">Save application</button>
+          <button class="btn btn-primary" type="submit" id="editorSubmit">Add application</button>
         </div>
       </footer>
 

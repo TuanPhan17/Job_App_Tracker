@@ -1,0 +1,103 @@
+{
+  "app": "JobTrack",
+  "version": 2,
+  "exportedAt": "2026-12-08T18:00:00.000Z",
+  "jobs": [
+    {
+      "id": "demo-01",
+      "company": "Summit Software",
+      "role": "Software Engineer Intern",
+      "location": "Seattle, WA",
+      "dateApplied": "2026-12-07",
+      "status": "Applied",
+      "nextStep": "Wait for recruiter reply",
+      "followUpDate": "2026-12-14",
+      "link": "https://careers.example.com/summit/swe-intern",
+      "notes": "Applied through the career fair. Referral from a classmate."
+    },
+    {
+      "id": "demo-02",
+      "company": "Lakeside Analytics",
+      "role": "Data Analyst",
+      "location": "Remote",
+      "dateApplied": "2026-12-03",
+      "status": "Heard Back",
+      "nextStep": "Reply to the recruiter's email with availability",
+      "followUpDate": "2026-12-08",
+      "link": "",
+      "notes": ""
+    },
+    {
+      "id": "demo-03",
+      "company": "Blue Harbor Bank",
+      "role": "IT Support Technician",
+      "location": "Austin, TX",
+      "dateApplied": "2026-11-20",
+      "status": "Interview",
+      "nextStep": "Send thank-you notes to the panel",
+      "followUpDate": "2026-12-05",
+      "link": "https://careers.example.com/blueharbor/it-support",
+      "notes": "Panel interview with three engineers. Asked about ticketing systems and Active Directory."
+    },
+    {
+      "id": "demo-04",
+      "company": "Pinecrest Labs",
+      "role": "Product Intern",
+      "location": "San Jose, CA",
+      "dateApplied": "2026-12-05",
+      "status": "Assessment",
+      "nextStep": "Finish the take-home case study",
+      "followUpDate": "2026-12-20",
+      "link": "",
+      "notes": ""
+    },
+    {
+      "id": "demo-05",
+      "company": "Riverbend Retail",
+      "role": "Business Analyst",
+      "location": "Chicago, IL",
+      "dateApplied": "2026-11-28",
+      "status": "Passed Interview",
+      "nextStep": "Final round with the director",
+      "followUpDate": "2026-12-09",
+      "link": "",
+      "notes": ""
+    },
+    {
+      "id": "demo-06",
+      "company": "Northwind Health",
+      "role": "Frontend Developer",
+      "location": "Remote",
+      "dateApplied": "2026-10-28",
+      "status": "Offer",
+      "nextStep": "Decide by Friday",
+      "followUpDate": "",
+      "link": "https://careers.example.com/northwind/frontend",
+      "notes": "Offer received. Compare benefits before accepting."
+    },
+    {
+      "id": "demo-07",
+      "company": "Cedar Logistics",
+      "role": "Security Analyst Intern",
+      "location": "Portland, OR",
+      "dateApplied": "2026-11-10",
+      "status": "Rejected",
+      "nextStep": "",
+      "followUpDate": "",
+      "link": "",
+      "notes": "Asked for feedback on the technical screen."
+    },
+    {
+      "id": "demo-08",
+      "company": "Brightline Media",
+      "role": "Web Developer",
+      "location": "New York, NY",
+      "dateApplied": "2026-12-01",
+      "status": "Assessment",
+      "nextStep": "Complete the online coding test",
+      "followUpDate": "2026-12-10",
+      "link": "https://careers.example.com/brightline/web-dev",
+      "notes": ""
+    }
+  ]
+}

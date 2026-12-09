@@ -1,0 +1,30 @@
+{
+  // TypeScript settings for JobTrack.
+  // `npm run build` compiles every file in src/ to a matching file in js/.
+  "compilerOptions": {
+    // Output modern JavaScript that every current browser understands.
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+
+    // The files are plain browser scripts (no import/export), loaded in order
+    // by index.html. That keeps the app working when index.html is opened
+    // straight from the file system, with no server or bundler.
+    "module": "esnext",
+    "moduleDetection": "auto",
+
+    "rootDir": "src",
+    "outDir": "js",
+    "newLine": "lf",
+    "types": [],
+
+    // Type-safety checks.
+    "strict": true,
+    "noImplicitReturns": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src/**/*.ts"]
+}

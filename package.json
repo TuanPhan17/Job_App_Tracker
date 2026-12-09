@@ -1,0 +1,18 @@
+{
+  "name": "jobtrack",
+  "version": "2.0.0",
+  "private": true,
+  "description": "JobTrack: a private job application tracker that runs entirely in the browser. Written in TypeScript and compiled to plain JavaScript.",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test \"tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

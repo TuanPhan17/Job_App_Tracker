@@ -9,12 +9,13 @@
 
   --text: #121a2c;
   --text-2: #4b5567;
-  --text-3: #8a93a6;
+  --text-3: #687082;     /* muted text; darkened from #8a93a6 to meet WCAG AA contrast */
+  --placeholder: #7a8294;
 
   --accent: #4f5bea;
   --accent-hover: #4049d6;
   --accent-soft: #eef0ff;
-  --danger: #c93552;
+  --danger: #c0304d;
   --danger-soft: #fdecef;
 
   --radius: 14px;
@@ -27,14 +28,15 @@
 }
 
 /* Each status gets its own color pair. Anything with data-tone="..." picks it up
-   through --tone (text, dots, bars) and --tone-soft (backgrounds). */
+   through --tone (text, dots, bars) and --tone-soft (backgrounds).
+   Every --tone has at least 4.5:1 contrast on its --tone-soft background. */
 [data-tone="applied"]          { --tone: #3b5bdb; --tone-soft: #edf2ff; }
-[data-tone="heard-back"]       { --tone: #0b7ea8; --tone-soft: #e3f4fa; }
-[data-tone="assessment"]       { --tone: #b4630b; --tone-soft: #fff3e2; }
+[data-tone="heard-back"]       { --tone: #0a6f94; --tone-soft: #e3f4fa; }
+[data-tone="assessment"]       { --tone: #a85a0a; --tone-soft: #fff3e2; }
 [data-tone="interview"]        { --tone: #6c45d6; --tone-soft: #f1ecff; }
-[data-tone="passed-interview"] { --tone: #0b8775; --tone-soft: #e1f5f1; }
-[data-tone="offer"]            { --tone: #23893f; --tone-soft: #e5f5e9; }
-[data-tone="rejected"]         { --tone: #c93552; --tone-soft: #fdecef; }
+[data-tone="passed-interview"] { --tone: #0a7a6a; --tone-soft: #e1f5f1; }
+[data-tone="offer"]            { --tone: #1f7a38; --tone-soft: #e5f5e9; }
+[data-tone="rejected"]         { --tone: #c0304d; --tone-soft: #fdecef; }
 
 /* ---------- BASE ---------- */
 
@@ -82,8 +84,13 @@ button {
 }
 
 :focus-visible {
-  outline: none;
+  outline: 2px solid transparent; /* shows up in Windows high-contrast mode */
   box-shadow: var(--focus);
+}
+
+/* The main area receives focus from the skip link; it doesn't need a ring. */
+.main:focus {
+  box-shadow: none;
 }
 
 .icon {
@@ -97,13 +104,44 @@ button {
   stroke-linejoin: round;
 }
 
+/* Hidden on screen but still read by screen readers. */
 .visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* Appears only when reached with the Tab key. */
+.skip-link {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 200;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.noscript {
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 600;
+  text-align: center;
 }
 
 /* ---------- LAYOUT ---------- */
@@ -509,12 +547,26 @@ button {
 }
 
 .breakdown-list li {
+  border-bottom: 1px dashed var(--border);
+}
+
+.breakdown-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 0;
-  border-bottom: 1px dashed var(--border);
+  width: calc(100% + 12px); /* reaches slightly past the row so the hover color has breathing room */
+  margin: 0 -6px;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   font-size: 13px;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.breakdown-item:hover {
+  background: var(--surface-muted);
 }
 
 .breakdown-list .dot {
@@ -707,10 +759,10 @@ button {
 
 .avatar[data-avatar="0"] { background: #edf2ff; color: #3b5bdb; }
 .avatar[data-avatar="1"] { background: #f1ecff; color: #6c45d6; }
-.avatar[data-avatar="2"] { background: #e1f5f1; color: #0b8775; }
-.avatar[data-avatar="3"] { background: #fff3e2; color: #b4630b; }
+.avatar[data-avatar="2"] { background: #e1f5f1; color: #0a7a6a; }
+.avatar[data-avatar="3"] { background: #fff3e2; color: #a85a0a; }
 .avatar[data-avatar="4"] { background: #fdecf4; color: #b8327a; }
-.avatar[data-avatar="5"] { background: #e3f4fa; color: #0b7ea8; }
+.avatar[data-avatar="5"] { background: #e3f4fa; color: #0a6f94; }
 
 .pill {
   display: inline-flex;
@@ -752,7 +804,7 @@ button {
 }
 
 .due[data-due="overdue"] { background: var(--danger-soft); color: var(--danger); }
-.due[data-due="today"]   { background: #fff3e2; color: #b4630b; }
+.due[data-due="today"]   { background: #fff3e2; color: #a85a0a; }
 .due[data-due="soon"]    { background: var(--accent-soft); color: var(--accent); }
 
 /* ---------- APPLICATIONS TABLE ---------- */
@@ -887,10 +939,20 @@ button {
   max-width: 320px;
 }
 
+/* Long words or links wrap instead of stretching the table past the screen. */
+.company-name,
+.col-role {
+  overflow-wrap: anywhere;
+}
+
+/* The "Next:" line wraps to at most two lines, then ends with "…".
+   (Keeping it on one line made long next steps stretch the table.) */
 .col-role .cell-sub {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .col-applied {
@@ -1039,6 +1101,10 @@ button {
   transform: translateY(-1px);
 }
 
+.job-card:focus-visible {
+  border-color: var(--accent);
+}
+
 .job-card.dragging {
   opacity: 0.45;
   cursor: grabbing;
@@ -1065,6 +1131,7 @@ button {
 }
 
 .job-card-role {
+  overflow-wrap: anywhere; /* long words wrap instead of spilling out of the card */
   margin-top: 8px;
   color: var(--text-2);
   font-size: 13px;
@@ -1140,9 +1207,34 @@ button {
   grid-column: 1 / -1;
 }
 
-.field > span {
+.field label {
   color: var(--text-2);
   font-size: 13px;
+  font-weight: 500;
+}
+
+/* Puts the "Open posting" link on the same line as the field's label. */
+.field-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.form-note {
+  margin: -8px 0 16px;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.form-note em {
+  color: var(--danger);
+  font-style: normal;
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -1173,12 +1265,20 @@ button {
 
 .field input::placeholder,
 .field textarea::placeholder {
-  color: #aab1c0;
+  color: var(--placeholder);
 }
 
 .field input:focus-visible,
 .field textarea:focus-visible {
   border-color: var(--accent);
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field [aria-invalid="true"]:focus-visible {
+  box-shadow: 0 0 0 3px rgba(192, 48, 77, 0.22);
 }
 
 .dialog-footer {
@@ -1383,9 +1483,19 @@ button {
   }
 
   .sidebar-label,
-  .side-action span,
   .sidebar-note {
     display: none;
+  }
+
+  /* Icon-only buttons here: the text stays available to screen readers. */
+  .side-action span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   .side-action {
@@ -1469,6 +1579,13 @@ button {
 
   .toast {
     max-width: none;
+  }
+}
+
+/* Very small phones (e.g. 320px wide): drop the tab icons so the labels fit. */
+@media (max-width: 400px) {
+  .nav-link .icon {
+    display: none;
   }
 }
 

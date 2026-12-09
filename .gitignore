@@ -4,6 +4,15 @@
 # Local Claude Code settings
 .claude/
 
+# npm packages (run `npm install` to get them back)
+node_modules/
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# Logs
+npm-debug.log*
+
 # Personal JobTrack backups and exports, in case they're saved here
 jobtrack-backup-*.json
 jobtrack-*.csv
